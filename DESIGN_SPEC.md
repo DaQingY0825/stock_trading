@@ -105,7 +105,7 @@ Clickable mockup: `mockup/screener_mockup.html` (sample data).
    - All variants trail SPY in both halves (2015–2020 and 2021–2026), so this isn't one bad period.
 3. Nightly job writes JSON + GitHub Actions workflow — **done** (`backend/screener/export.py`, `.github/workflows/nightly.yml`). Not run on GitHub yet.
 4. React front end (Picks → Detail → Backtest), run locally — **done** (`frontend/`). Live prices via `frontend/functions/api/quotes.js` are untested until deployed with Alpaca keys.
-5. Cloudflare Pages deploy + Worker for live quotes + Access login
+5. Deploy — **done.** Live on GitHub Pages at https://daqingy0825.github.io/stock_trading/ (first run Dec 2, 2026). Cloudflare, live quotes and the login lock were dropped.
 
 ## 8. Known limits
 
