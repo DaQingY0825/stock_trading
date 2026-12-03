@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Momentum Screener Mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Spectral:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a screener a trader opens every evening, dense and calm
+   IDEA the market-data page of a financial newspaper, turned into a working tool
+   PICTURE sector momentum leaderboard you click to query an industry, beside its top 3 picks
+   COLOUR white ground, ink, ultramarine lead; green/blue/amber/red only for signals
+   TYPE Spectral for the title and tickers in cards, Inter for everything else
+   LAYOUT laptop: sectors left 40%, picks right, table full width; phone: stacked, table scrolls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--panel:light-dark(#f5f6fa,#151728);--ink:light-dark(#14110f,#eceef6);--mute:light-dark(#5b6070,#9aa0b8);--rule:light-dark(#e2e4ec,#262a42);--acc:light-dark(#1d2bd8,#8d97ff);--acc2:light-dark(#e8eaff,#1f2350);--buy:light-dark(#0f7b3f,#4cd68a);--watch:light-dark(#6b4fb8,#b9a4ff);--strong:light-dark(#1d2bd8,#8d97ff);--ext:light-dark(#a85a00,#ffb44d);--avoid:light-dark(#b91c1c,#ff7a7a);--neutral:light-dark(#6b7080,#8f95ab)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:20px max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{border-bottom:1px solid var(--rule)}
+.hd{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+h1{font:600 clamp(28px,4vw,40px)/1.05 Spectral,Georgia,serif;letter-spacing:-.02em;margin:0}
+.status{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:13px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--buy);margin-right:6px;vertical-align:1px}
+nav{display:flex;gap:4px;margin-top:14px}
+nav a{padding:10px 14px;border-radius:8px;color:var(--mute);text-decoration:none;font-weight:600}
+nav a.on{background:var(--acc2);color:var(--acc)}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.top{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:24px;align-items:stretch}
+h2{font-size:18px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:13px;margin:0 0 12px}
+.sec{display:grid;gap:4px}
+.sec button{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3em 4.2em;gap:10px;align-items:center;width:100%;min-height:40px;padding:6px 10px;border:1px solid transparent;border-radius:8px;background:none;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.sec button:hover{background:var(--panel)}
+.sec button.on{background:var(--acc2);border-color:var(--acc)}
+.sec button:focus-visible,.chip:focus-visible,tbody tr:focus-visible,nav a:focus-visible,.x:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.trk{height:12px;background:var(--panel);border-radius:6px;overflow:hidden}
+.trk i{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .4s}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cnt{font-size:12px;color:var(--buy);font-weight:600;white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{border:1px solid var(--rule);border-radius:12px;padding:16px;background:var(--panel);display:flex;flex-direction:column;gap:8px;cursor:pointer}
+.card:hover{border-color:var(--acc)}
+.tk{font:600 26px/1 Spectral,Georgia,serif}
+.nm{color:var(--mute);font-size:13px}
+.kv{display:grid;grid-template-columns:auto auto;gap:2px 12px;font-size:13px}
+.kv span:nth-child(even){text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.why{font-size:13px;color:var(--mute);border-top:1px solid var(--rule);padding-top:8px;margin-top:auto}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.chip{min-height:40px;padding:0 14px;border:1px solid var(--rule);border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input,select{font:inherit;font-size:16px;min-height:40px;padding:0 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink)}
+#q{width:11em}
+.scroll{overflow-x:auto;border:1px solid var(--rule);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-size:12px;color:var(--mute);font-weight:600;text-align:right;padding:10px;border-bottom:1px solid var(--rule);white-space:nowrap;background:var(--panel)}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--bg)}
+th:first-child{background:var(--panel)}
+td{padding:10px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.l{text-align:left}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--panel)}
+.up{color:var(--buy)}.dn{color:var(--avoid)}
+.empty{padding:24px;text-align:center;color:var(--mute)}
+#dp{position:fixed;inset:0 0 0 auto;width:min(560px,100%);background:var(--bg);border-left:1px solid var(--rule);box-shadow:-12px 0 32px rgba(0,0,0,.12);overflow-y:auto;padding:20px max(3vw,16px);z-index:5}
+#dp[hidden]{display:none}
+.dh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.x{width:44px;height:44px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font-size:22px;cursor:pointer;flex:none}
+.fig{position:relative;height:420px;margin:12px 0}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:12px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.ck{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:14px}
+.ck li{display:grid;grid-template-columns:1.4em minmax(0,1fr) auto;gap:8px}
+.ok{color:var(--buy);font-weight:700}.no{color:var(--avoid);font-weight:700}
+.bt{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px}
+.bt div{border:1px solid var(--rule);border-radius:12px;padding:16px}
+.bt b{display:block;font-size:28px;color:var(--mute)}
+.ph{height:280px;border:1px dashed var(--rule);border-radius:12px;display:grid;place-items:center;color:var(--mute);margin-top:12px;text-align:center;padding:16px}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.cards{grid-template-columns:minmax(0,1fr)}.sec button{grid-template-columns:7.5em minmax(0,1fr) 2.6em}.cnt{display:none}table{font-size:13px}th,td{padding:8px 6px}#q{width:100%}}
+@media(prefers-reduced-motion:reduce){.trk i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="hd">
+    <h1>Momentum Screener</h1>
+    <div class="status"><span><span class="dot"></span>Market open</span><span>Signals from Tue Dec 1 close</span><span>Live prices every 30s (provisional)</span></div>
+  </div>
+  <nav><a href="#picks" id="t-picks">Picks</a><a href="#backtest" id="t-backtest">Backtest</a></nav>
+  <p class="note">Mockup with made-up sample numbers to show the layout. Not real prices and not recommendations.</p>
+</div></header>
+
+<main id="v-picks">
+  <section class="band"><div class="wrap top">
+    <div>
+      <h2>Sector momentum</h2>
+      <p class="sub">Median 12-1 momentum percentile. Click a sector to query it.</p>
+      <div class="sec" id="sec"></div>
+    </div>
+    <div>
+      <h2 id="tpH">Top picks</h2>
+      <p class="sub" id="tpS"></p>
+      <div class="cards" id="cards"></div>
+    </div>
+  </div></section>
+
+  <section class="band" style="padding-top:0"><div class="wrap">
+    <div class="bar">
+      <select id="secSel" aria-label="Sector"></select>
+      <div id="chips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+      <input id="q" type="search" placeholder="Search ticker" aria-label="Search ticker">
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Ticker</th><th>Signal</th><th>Price</th><th>Day</th><th>12-1 ret</th><th>Mom pct</th><th>vs SMA200</th><th>RSI 14</th><th>MACD</th><th>2×ATR stop</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table></div>
+  </div></section>
+</main>
+
+<main id="v-backtest" hidden>
+  <section class="band"><div class="wrap">
+    <h2>Backtest: rules vs. SPY, 2015 to today</h2>
+    <p class="sub">Filled in after Phase 2. Results will be shown with and without the MACD condition.</p>
+    <div class="bt"><div>CAGR<b>—</b></div><div>Sharpe<b>—</b></div><div>Max drawdown<b>—</b></div><div>Win rate<b>—</b></div><div>Trades<b>—</b></div></div>
+    <div class="ph">Equity curve: strategy vs. SPY, with drawdown shading underneath</div>
+  </div></section>
+</main>
+
+<aside id="dp" hidden aria-label="Stock detail"></aside>
+
+<script>
+{
+const RAW=[
+['NVDA','NVIDIA','Info Tech',182.4,1.2,68,22,1,41,.35,.10,6.1],['AVGO','Broadcom','Info Tech',341.2,-.4,74,25,1,63,1.2,1.0,9.8],['MSFT','Microsoft','Info Tech',489.3,.3,18,4,1,52,-.2,-.3,8.2],['AAPL','Apple','Info Tech',276.1,-.8,12,6,1,58,.4,.5,4.9],['ORCL','Oracle','Info Tech',201.5,-2.1,35,-3,0,34,-1.1,-.9,9.0],['AMD','AMD','Info Tech',214.0,2.4,55,18,1,44,.6,.2,8.7],
+['GOOGL','Alphabet','Communication',318.5,.9,62,28,1,72,2.1,2.4,7.2],['META','Meta Platforms','Communication',642.0,-.5,21,2,1,48,-.5,-.4,15.0],['NFLX','Netflix','Communication',108.3,-1.0,-6,-9,0,38,-.3,-.2,3.1],
+['JPM','JPMorgan Chase','Financials',312.4,.4,31,12,1,61,.8,.7,5.0],['GS','Goldman Sachs','Financials',815.2,1.1,58,21,1,42,1.3,.8,16.5],['C','Citigroup','Financials',104.6,.7,61,24,1,39,.4,.1,2.2],['V','Visa','Financials',331.0,-.2,4,-2,0,46,-.1,-.3,5.5],
+['LLY','Eli Lilly','Health Care',1043,1.8,49,30,1,74,6.0,5.1,26],['JNJ','Johnson & Johnson','Health Care',205.3,.2,33,15,1,66,.9,.8,2.9],['UNH','UnitedHealth','Health Care',330.2,-1.3,-38,-6,0,41,-.8,-1.0,8.8],['ABBV','AbbVie','Health Care',225.4,.5,22,8,1,43,.2,.3,4.6],
+['GE','GE Aerospace','Industrials',298.7,.9,66,23,1,37,.9,.3,7.9],['CAT','Caterpillar','Industrials',575.2,1.4,52,26,1,68,3.2,3.0,14.2],['RTX','RTX','Industrials',174.8,.3,47,17,1,44,.5,.2,3.1],['UPS','UPS','Industrials',95.1,-.6,-24,-5,0,51,.1,0,2.4],
+['XOM','Exxon Mobil','Energy',116.2,.1,6,3,1,55,.2,.1,2.1],['CVX','Chevron','Energy',152.4,-.2,3,1,1,49,-.1,0,3.0],['SLB','SLB','Energy',37.5,-1.0,-12,-4,0,40,-.2,-.1,1.1],
+['AMZN','Amazon','Consumer Disc',233.6,.6,9,5,1,47,.3,.4,5.6],['TSLA','Tesla','Consumer Disc',430.2,3.1,70,19,1,76,4.1,3.6,19.0],['HD','Home Depot','Consumer Disc',352.0,-.4,-5,-3,0,39,-.9,-.7,7.1],['BKNG','Booking','Consumer Disc',5180,.2,6,1,1,50,0,-.2,98],
+['WMT','Walmart','Consumer Staples',112.4,.5,34,14,1,56,.4,.4,2.0],['COST','Costco','Consumer Staples',905,-.3,-8,-4,0,42,-2.0,-1.8,15.3],['PG','Procter & Gamble','Consumer Staples',148.0,.1,-11,-6,0,44,-.4,-.5,2.3],
+['CEG','Constellation','Utilities',352.0,1.6,63,20,1,43,1.0,.6,14.0],['NEE','NextEra','Utilities',84.1,.4,14,9,1,61,.3,.2,1.6],['VST','Vistra','Utilities',171.0,2.2,60,9,1,35,.3,.4,9.0],
+['PLD','Prologis','Real Estate',125.0,.2,11,6,1,57,.2,.2,2.4],['AMT','American Tower','Real Estate',181.0,-.5,-9,-7,0,45,-.6,-.7,3.9],
+['NEM','Newmont','Materials',98.2,1.3,92,35,1,41,.7,.4,3.6],['LIN','Linde','Materials',410.0,-.6,-10,-5,0,47,-.5,-.6,7.4],['FCX','Freeport-McMoRan','Materials',45.3,.8,18,10,1,53,.2,.1,1.5]];
+const S=RAW.map(a=>({t:a[0],n:a[1],sec:a[2],p:a[3],ch:a[4],r:a[5],v2:a[6],g:!!a[7],rsi:a[8],mh:a[9],mp:a[10],atr:a[11]}));
+const asc=[...S].sort((a,b)=>a.r-b.r);
+asc.forEach((s,i)=>s.pct=Math.round(i/(asc.length-1)*100));
+const SIG={buy:['Pullback buy','buy',0],watch:['Pullback watch','watch',1],strong:['Strong / hold','strong',2],ext:['Extended','ext',3],neutral:['Neutral','neutral',4],avoid:['Avoid / exit','avoid',5]};
+const sig=s=>{
+  if(s.v2<0||s.pct<50||(s.mh<0&&s.mp>=0&&s.rsi>70))return'avoid';
+  const tr=s.v2>0&&s.g;
+  if(tr&&s.pct>=80){if(s.rsi>=30&&s.rsi<=45)return s.mh>s.mp?'buy':'watch';if(s.rsi>45&&s.rsi<=70)return s.mh>0?'strong':'neutral'}
+  if(tr&&s.rsi>70)return'ext';
+  return'neutral'};
+S.forEach(s=>s.s=sig(s));
+const macd=s=>s.mh>s.mp?(s.mh>0?'Rising':'Turning up'):(s.mh>0?'Fading':'Falling');
+const badge=k=>`<span class="badge" style="--c:var(--${SIG[k][1]})">${SIG[k][0]}</span>`;
+const f2=x=>x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pc=x=>`<span class="${x>=0?'up':'dn'}">${x>0?'+':''}${x}%</span>`;
+const med=a=>{const b=[...a].sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
+const SECS=[...new Set(S.map(s=>s.sec))].map(n=>{const m=S.filter(s=>s.sec===n);return{n,med:Math.round(med(m.map(s=>s.pct))),buys:m.filter(s=>s.s==='buy').length}}).sort((a,b)=>b.med-a.med);
+const st={sec:'All',sig:'all',q:''};
+const $=id=>document.getElementById(id);
+const why=s=>{const p=[];p.push(s.v2>0&&s.g?'uptrend intact':'below SMA200');p.push(`momentum ${s.pct}th pct`);p.push(`RSI ${s.rsi}`);p.push(`MACD ${macd(s).toLowerCase()}`);return p.join(' · ')};
+const inSec=()=>S.filter(s=>st.sec==='All'||s.sec===st.sec);
+const renderSec=()=>{
+  $('sec').innerHTML=`<button data-s="All" class="${st.sec==='All'?'on':''}"><span>All sectors</span><span class="trk"><i style="width:${Math.round(med(S.map(s=>s.pct)))}%"></i></span><span class="num">${Math.round(med(S.map(s=>s.pct)))}</span><span class="cnt">${S.filter(s=>s.s==='buy').length} buys</span></button>`+
+  SECS.map(x=>`<button data-s="${x.n}" class="${st.sec===x.n?'on':''}"><span>${x.n}</span><span class="trk"><i style="width:${x.med}%"></i></span><span class="num">${x.med}</span><span class="cnt">${x.buys?x.buys+(x.buys>1?' buys':' buy'):''}</span></button>`).join('');
+  $('secSel').innerHTML=['All',...SECS.map(x=>x.n)].map(n=>`<option ${n===st.sec?'selected':''} value="${n}">${n==='All'?'All sectors':n}</option>`).join('')};
+const renderCards=()=>{
+  const top=inSec().filter(s=>s.s!=='avoid').sort((a,b)=>SIG[a.s][2]-SIG[b.s][2]||b.pct-a.pct).slice(0,3);
+  $('tpH').textContent=st.sec==='All'?'Top picks, all sectors':`Top picks in ${st.sec}`;
+  $('tpS').textContent='Ranked by signal, then momentum percentile.';
+  $('cards').innerHTML=top.length?top.map(s=>`<div class="card" tabindex="0" data-t="${s.t}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><span class="tk">${s.t}</span>${badge(s.s)}</div><div class="nm">${s.n}</div><div class="kv"><span>Price</span><span>$${f2(s.p)}</span><span>Momentum pct</span><span>${s.pct}</span><span>RSI 14</span><span>${s.rsi}</span><span>MACD</span><span>${macd(s)}</span><span>2×ATR stop</span><span>$${f2(s.p-2*s.atr)}</span></div><div class="why">${why(s)}</div></div>`).join(''):'<div class="empty">No stocks in this sector pass the trend and momentum filters today.</div>'};
+const renderChips=()=>{$('chips').innerHTML=[['all','All signals'],...Object.entries(SIG).map(([k,v])=>[k,v[0]])].map(([k,l])=>`<button class="chip ${st.sig===k?'on':''}" data-k="${k}">${l}</button>`).join('')};
+const renderTable=()=>{
+  const q=st.q.trim().toUpperCase();
+  const rows=inSec().filter(s=>(st.sig==='all'||s.s===st.sig)&&(!q||s.t.includes(q)||s.n.toUpperCase().includes(q))).sort((a,b)=>SIG[a.s][2]-SIG[b.s][2]||b.pct-a.pct);
+  $('tb').innerHTML=rows.length?rows.map(s=>`<tr tabindex="0" data-t="${s.t}"><td class="l"><b>${s.t}</b> <span class="nm">${st.sec==='All'?s.sec:s.n}</span></td><td class="l">${badge(s.s)}</td><td>$${f2(s.p)}</td><td>${pc(s.ch)}</td><td>${pc(s.r)}</td><td>${s.pct}</td><td>${pc(s.v2)}</td><td>${s.rsi}</td><td class="l">${macd(s)}</td><td>$${f2(s.p-2*s.atr)}</td></tr>`).join(''):'<tr><td colspan="10" class="empty">No matches. Try another sector or signal.</td></tr>'};
+const render=()=>{renderSec();renderCards();renderChips();renderTable()};
+
+/* illustrative price path for the detail chart */
+const series=s=>{let seed=[...s.t].reduce((a,c)=>a*31+c.charCodeAt(0),7)%2147483647||1;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  const N=320,lr=[];for(let i=0;i<N;i++){let g=(rnd()+rnd()+rnd()-1.5)*.03;if(i>N-10)g+=s.rsi<45?-.008:s.rsi>70?.008:0;lr.push(g)}
+  const want=Math.log(1+s.r/100)/230,have=lr.slice(N-252,N-21).reduce((a,b)=>a+b,0)/231;for(let i=0;i<N;i++)lr[i]+=want-have;
+  const px=[1];for(let i=1;i<N;i++)px.push(px[i-1]*Math.exp(lr[i]));const k=s.p/px[N-1];return px.map(x=>x*k)};
+const sma=(a,n)=>a.map((_,i)=>i<n-1?null:a.slice(i-n+1,i+1).reduce((x,y)=>x+y,0)/n);
+const ema=(a,n)=>{const k=2/(n+1),o=[a[0]];for(let i=1;i<a.length;i++)o.push(a[i]*k+o[i-1]*(1-k));return o};
+const rsiS=(a,n=14)=>{const o=[];let g=0,l=0;for(let i=1;i<a.length;i++){const d=a[i]-a[i-1],up=Math.max(d,0),dn=Math.max(-d,0);if(i<=n){g+=up/n;l+=dn/n}else{g=(g*(n-1)+up)/n;l=(l*(n-1)+dn)/n}o[i]=i<n?null:100-100/(1+g/(l||1e-9))}o[0]=null;return o};
+let ro=null;
+const drawChart=(svg,s)=>{
+  const px=series(s),s50=sma(px,50),s200=sma(px,200),rs=rsiS(px),m=ema(px,12).map((v,i)=>v-ema(px,26)[i]),sg=ema(m,9),hist=m.map((v,i)=>v-sg[i]);
+  const V=160,o=px.length-V,W=svg.clientWidth,H=svg.clientHeight,L=8,R=W<520?44:56,pw=W-L-R;
+  const P={t:8,h:H*.56},Q={t:H*.62,h:H*.16},M={t:H*.82,h:H*.16};
+  const x=i=>L+i/(V-1)*pw;
+  const win=a=>a.slice(o);
+  const pv=[...win(px),...win(s50),...win(s200)].filter(v=>v!=null),lo=Math.min(...pv),hi=Math.max(...pv);
+  const yP=v=>P.t+(hi-v)/(hi-lo)*P.h,yQ=v=>Q.t+(100-v)/100*Q.h;
+  const hv=win(hist),hm=Math.max(...hv.map(Math.abs))||1,yM=v=>M.t+M.h/2-v/hm*M.h/2;
+  const path=(a,fy)=>a.map((v,i)=>v==null?'':`${i&&a[i-1]!=null?'L':'M'}${x(i).toFixed(1)},${fy(v).toFixed(1)}`).join('');
+  const ticks=[lo,(lo+hi)/2,hi].map(v=>`<line x1="${L}" x2="${L+pw}" y1="${yP(v)}" y2="${yP(v)}" stroke="var(--rule)"/><text x="${W-4}" y="${yP(v)+4}" text-anchor="end">${v.toFixed(0)}</text>`).join('');
+  const bw=Math.max(1,pw/V-1);
+  svg.innerHTML=ticks+
+   `<path d="${path(win(s200),yP)}" fill="none" stroke="var(--ext)" stroke-width="1.5"/><path d="${path(win(s50),yP)}" fill="none" stroke="var(--watch)" stroke-width="1.5"/><path d="${path(win(px),yP)}" fill="none" stroke="var(--acc)" stroke-width="2"/>`+
+   `<text x="${L+4}" y="${P.t+12}" style="fill:var(--acc)">Price</text><text x="${L+48}" y="${P.t+12}" style="fill:var(--watch)">SMA50</text><text x="${L+104}" y="${P.t+12}" style="fill:var(--ext)">SMA200</text>`+
+   `<rect x="${L}" y="${yQ(70)}" width="${pw}" height="${yQ(30)-yQ(70)}" fill="var(--panel)"/><line x1="${L}" x2="${L+pw}" y1="${yQ(70)}" y2="${yQ(70)}" stroke="var(--rule)"/><line x1="${L}" x2="${L+pw}" y1="${yQ(30)}" y2="${yQ(30)}" stroke="var(--rule)"/><path d="${path(win(rs),yQ)}" fill="none" stroke="var(--ink)" stroke-width="1.5"/><text x="${W-4}" y="${yQ(70)+4}" text-anchor="end">70</text><text x="${W-4}" y="${yQ(30)+4}" text-anchor="end">30</text><text x="${L+4}" y="${Q.t+12}">RSI 14</text>`+
+   hv.map((v,i)=>`<rect x="${x(i)-bw/2}" y="${Math.min(yM(v),yM(0))}" width="${bw}" height="${Math.abs(yM(v)-yM(0))||.5}" fill="var(--${v>=0?'buy':'avoid'})" opacity=".75"/>`).join('')+
+   `<line x1="${L}" x2="${L+pw}" y1="${yM(0)}" y2="${yM(0)}" stroke="var(--rule)"/><text x="${L+4}" y="${M.t+12}">MACD histogram</text>`};
+const openDetail=t=>{
+  const s=S.find(z=>z.t===t);if(!s)return;
+  const tr=s.v2>0&&s.g,rules=[[tr,'Trend: close above SMA200 and SMA50 above SMA200',`${s.v2>0?'+':''}${s.v2}%`],[s.pct>=80,'Momentum: 12-1 return in top 20%',`${s.pct}th pct`],[s.rsi>=30&&s.rsi<=45,'RSI 14 in pullback zone (30–45)',s.rsi],[s.mh>s.mp,'MACD histogram rising',macd(s)]];
+  $('dp').innerHTML=`<div class="dh"><div><div class="tk">${s.t}</div><div class="nm">${s.n} · ${s.sec}</div><div style="margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="font-size:22px">$${f2(s.p)}</b>${pc(s.ch)}${badge(s.s)}</div></div><button class="x" id="xc" aria-label="Close">×</button></div>
+  <div class="fig"><svg id="ch"></svg></div><p class="note" style="margin-top:-6px">Illustrative 160-day price path for the mockup.</p>
+  <h2 style="margin-top:16px">Why it got this signal</h2><ul class="ck">${rules.map(r=>`<li><span class="${r[0]?'ok':'no'}">${r[0]?'✓':'✗'}</span><span>${r[1]}</span><span class="num">${r[2]}</span></li>`).join('')}</ul>
+  <p class="note" style="margin-top:12px">Suggested stop: $${f2(s.p-2*s.atr)} (price − 2 × ATR ${f2(s.atr)}).</p>`;
+  $('dp').hidden=false;const svg=$('ch');
+  if(ro)ro.disconnect();ro=new ResizeObserver(()=>drawChart(svg,s));ro.observe(svg);
+  $('xc').onclick=closeDetail;$('xc').focus()};
+const closeDetail=()=>{$('dp').hidden=true;if(ro)ro.disconnect()};
+$('sec').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.sec=b.dataset.s;render()}});
+$('secSel').addEventListener('change',e=>{st.sec=e.target.value;render()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){st.sig=b.dataset.k;renderChips();renderTable()}});
+$('q').addEventListener('input',e=>{st.q=e.target.value;renderTable()});
+const pick=e=>{const r=e.target.closest('[data-t]');if(r)openDetail(r.dataset.t)};
+$('tb').addEventListener('click',pick);$('cards').addEventListener('click',pick);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dp').hidden)closeDetail();if(e.key==='Enter'&&e.target.matches('[data-t]'))openDetail(e.target.dataset.t)});
+const route=()=>{const h=location.hash==='#backtest'?'backtest':'picks';$('v-picks').hidden=h!=='picks';$('v-backtest').hidden=h!=='backtest';$('t-picks').className=h==='picks'?'on':'';$('t-backtest').className=h==='backtest'?'on':''};
+window.addEventListener('hashchange',route);
+route();render();
+}
+</script>
+</body>
+</html>

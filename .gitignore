@@ -1,0 +1,22 @@
+# secrets
+.env
+.dev.vars
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# generated data (rebuilt by the nightly job)
+backend/data/*.parquet
+backend/data/*.csv
+
+# node
+node_modules/
+frontend/dist/
+.wrangler/
+
+# site data is rebuilt every night (backtest.json is kept: it is refreshed by hand)
+frontend/public/data/picks.json
+frontend/public/data/stocks/
