@@ -36,46 +36,40 @@ Sorted by momentum within each group. All thresholds live in `config.yaml`.
 
 | Need | Source |
 |---|---|
-| Daily history (all metrics) | yfinance, nightly batch (Alpaca daily bars as fallback) |
-| Live prices (picks + watchlist, ~30 symbols) | Alpaca IEX snapshot API, one call covers all symbols |
-| Universe | S&P 500 list, cached CSV, refreshed weekly |
+| Daily history (all metrics) | yfinance, nightly batch |
+| Universe | S&P 500 list (Wikipedia), cached CSV, refreshed weekly |
+| Past index membership (backtest only) | github.com/fja05680/sp500 |
 
-Signals are computed once a day after the close. Intraday values are marked *provisional*.
+Labels and prices are updated once a day after the close. There are no intraday prices: GitHub Pages can't host the small server needed to keep an API key secret.
 
-## 4. Hosted architecture ($0, no server to maintain)
+## 4. Hosted architecture ($0, no server, GitHub only)
 
-Your computer doesn't need to be on. The heavy work runs on a schedule in the cloud. The website is static files plus one tiny function for live prices.
+Your computer doesn't need to be on.
 
 ```
-GitHub Actions (cron, weekdays ~5:30pm ET)
-   └─ Python: fetch → metrics → signals → export JSON
+GitHub Actions (cron, weekdays 4:30pm EST / 5:30pm EDT)
+   └─ tests → Python: fetch → metrics → labels → export JSON
         (picks.json, stocks/<SYM>.json; backtest.json is committed, refreshed by hand)
-   └─ npm run build → wrangler pages deploy   (data is never committed to git)
+   └─ npm run build → upload to GitHub Pages   (data is never committed to git)
                               │
-Cloudflare Pages ◀────────────┘  React site reads the JSON files
-      │
-      └─ Pages Function /api/quotes  (holds the Alpaca key, caches 30s)
-             └─ Alpaca snapshot API → browser polls every 30s during market hours
+GitHub Pages ◀────────────────┘  React site reads the JSON files
+   https://daqingy0825.github.io/stock_trading/
 ```
 
 | Piece | Service | Free tier |
 |---|---|---|
-| Code + nightly job | GitHub (private repo) + GitHub Actions | 2,000 Actions min/month (needs about 150) |
-| Website + live price function | Cloudflare Pages (direct upload) + Pages Functions | Unlimited bandwidth; 100k function calls/day |
+| Code + nightly job | GitHub (public repo) + GitHub Actions | Unlimited Actions minutes for public repos |
+| Website | GitHub Pages | Free for public repos |
 
-Stack: Python 3.12, pandas, our own indicator code (batch job); React + Vite + TypeScript with hand-drawn SVG charts (site). This **replaces** FastAPI, SQLite and APScheduler from v0.1. The same Python code runs locally for development.
+Stack: Python 3.12, pandas, our own indicator code (batch job); React + Vite + TypeScript with hand-drawn SVG charts (site). The same Python code runs locally for development.
 
-## 5. Hosting setup (one-time, about 30 min)
+## 5. Hosting setup (one-time, about 5 min)
 
-1. **GitHub:** create a free account and an empty **private** repo named `stock_trading`. Claude pushes the project.
-2. **Cloudflare:** create a free account. Copy your **Account ID** (shown on the Workers & Pages overview page). Then create an **API token**: My Profile → API Tokens → Create Token → template "Edit Cloudflare Workers", or a custom token with *Account › Cloudflare Pages › Edit*.
-3. **GitHub secrets:** go to repo → Settings → Secrets and variables → Actions, and add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
-4. **First deploy:** go to GitHub → Actions → "Nightly update" → *Run workflow*. It creates the Pages project `stock-screener` and publishes `https://stock-screener.pages.dev`.
-5. **Live prices (optional):** sign up at alpaca.markets (free paper account) and copy the API key ID and secret. In Cloudflare → Workers & Pages → stock-screener → Settings → Variables and Secrets, add `ALPACA_KEY_ID` and `ALPACA_SECRET` as *encrypted* secrets. Without them, the site shows the last close.
+1. **Repo public:** on github.com/DaQingY0825/stock_trading, go to Settings → General → Danger Zone → *Change visibility* → Public. The code holds no keys or passwords.
+2. **Turn on Pages:** go to Settings → Pages → Build and deployment → Source: **GitHub Actions**.
+3. **First deploy:** go to Actions → "Nightly update" → *Run workflow*. The site appears at `https://daqingy0825.github.io/stock_trading/`.
 
-After that, it updates itself every weekday. You just open the URL from any device. Anyone with the link can view it.
-
-Keys never go in the code or the browser. They live only in GitHub and Cloudflare secrets.
+After that, it updates itself every weekday. Open the URL from any device; on a phone, use *Add to Home Screen* for an app-style icon. Anyone with the link can view it.
 
 ## 6. Screens
 

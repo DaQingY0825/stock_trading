@@ -3,7 +3,7 @@ import BacktestView from "./components/BacktestView";
 import DetailPanel from "./components/DetailPanel";
 import PicksView from "./components/PicksView";
 import { fmtDate, marketOpen } from "./format";
-import { useJson } from "./hooks";
+import { LIVE_QUOTES, useJson } from "./hooks";
 import type { Picks } from "./types";
 
 type Route = "picks" | "backtest";
@@ -33,7 +33,7 @@ export default function App() {
             <div className="status">
               <span><span className={`dot ${isOpen ? "on" : ""}`} />Market {isOpen ? "open" : "closed"}</span>
               {picks && <span>Labels from the {fmtDate(picks.asOf)} close</span>}
-              <span>{isOpen ? "Prices refresh every 30s" : "Showing last close"}</span>
+              <span>{isOpen && LIVE_QUOTES ? "Prices refresh every 30s" : "Prices are from the last close"}</span>
             </div>
           </div>
           <nav>

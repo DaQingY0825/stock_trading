@@ -30,16 +30,19 @@ export function useSize<E extends Element>() {
   return [setEl, size] as const;
 }
 
+/** Live prices need a server-side quotes endpoint, which GitHub Pages can't host. Off unless built with VITE_LIVE_QUOTES=1. */
+export const LIVE_QUOTES = import.meta.env.VITE_LIVE_QUOTES === "1";
+
 /**
- * Live prices from /api/quotes (Cloudflare Pages Function) every 30s during market hours.
- * Returns {} when the function is missing (local dev) or has no API keys.
+ * Live prices from api/quotes every 30s during market hours (only when LIVE_QUOTES is on).
+ * Returns {} when the endpoint is missing or has no API keys.
  */
 export function useQuotes(symbols: string[]): { quotes: Record<string, Quote>; live: boolean } {
   const [quotes, setQuotes] = useState<Record<string, Quote>>({});
   const [live, setLive] = useState(false);
   const key = [...new Set(symbols)].sort().join(",");
   useEffect(() => {
-    if (!key) return;
+    if (!key || !LIVE_QUOTES) return;
     let alive = true;
     const load = async () => {
       if (!marketOpen()) { setLive(false); return; }
